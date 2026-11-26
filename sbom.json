@@ -1,11 +1,11 @@
 {
-  "generated": "2026-11-16T13:09:54Z",
+  "generated": "2026-11-26T10:58:25Z",
   "image": "rustfs",
   "tags": {
     "latest": {
-      "app_version": "1.0.6",
+      "app_version": "1.0.7",
       "arch": "amd64",
-      "generated": "2026-11-16T13:09:13Z",
+      "generated": "2026-11-26T10:57:40Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
