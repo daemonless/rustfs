@@ -18,12 +18,33 @@ High-performance, distributed S3-compatible object storage system written in Rus
 | **Source** | [https://github.com/rustfs/rustfs](https://github.com/rustfs/rustfs) |
 | **Website** | [https://rustfs.com/](https://rustfs.com/) |
 
-## Version Tags
-| Tag | Description | Best For |
-| :--- | :--- | :--- |
-| `latest` | Built from latest upstream source release. | Most users — recommended. |
+## Credentials and Web Console
+
+Open the Web Console on port **9001** (`http://<your-host>:9001`).
+
+If `RUSTFS_SECRET_KEY` is not set at first boot, the launcher generates a
+random root secret key and saves it in `/config/secrets.env` (mode `0600`)
+so the container never runs with upstream's public `rustfsadmin` default.
+Read `/config/secrets.env` inside the container or host volume to view the
+generated credentials, or set `RUSTFS_ACCESS_KEY` and `RUSTFS_SECRET_KEY`
+explicitly before first start.
+
+## S3 API clients
+
+Point S3 clients at port **9000** (`http://<your-host>:9000`). Without
+`RUSTFS_SERVER_DOMAINS`, configure clients for path-style addressing
+(`force_path_style = true` / `--endpoint-url`). Set `RUSTFS_SERVER_DOMAINS`
+when routing virtual-hosted bucket subdomains (`<bucket>.s3.example.com`)
+through a reverse proxy.
+
+## FreeBSD notes
+
+Both listeners default to `0.0.0.0` (`0.0.0.0:9000` and `0.0.0.0:9001`)
+rather than `:9000` / `[::]:9000` because FreeBSD sets
+`net.inet6.ip6.v6only=1` by default.
 
 ## Prerequisites
+
 Before deploying, ensure your host environment is ready. See the [Quick Start Guide](https://daemonless.io/guides/quick-start) for host setup instructions.
 
 ## Deployment
@@ -124,6 +145,14 @@ Save the files above, then run `appjail-director up`.
 >
 > To avoid exposing ports, just remove the `expose` option in your `appjail-director.yml` or from your command-line arguments.
 
+### Fjord
+
+Install and manage **RustFS** on FreeBSD with [fjord](https://fjord.daemonless.io):
+
+```bash
+fjord install rustfs
+```
+
 ### Bastille
 
 > [!WARNING]
@@ -180,31 +209,10 @@ Open `http://<server>:9001` from another machine (the server's own browser can't
 | `9001` | TCP | Web Console |
 | `9000` | TCP | S3 API |
 
-## Credentials and Web Console
-
-Open the Web Console on port **9001** (`http://<your-host>:9001`).
-
-If `RUSTFS_SECRET_KEY` is not set at first boot, the launcher generates a
-random root secret key and saves it in `/config/secrets.env` (mode `0600`)
-so the container never runs with upstream's public `rustfsadmin` default.
-Read `/config/secrets.env` inside the container or host volume to view the
-generated credentials, or set `RUSTFS_ACCESS_KEY` and `RUSTFS_SECRET_KEY`
-explicitly before first start.
-
-## S3 API clients
-
-Point S3 clients at port **9000** (`http://<your-host>:9000`). Without
-`RUSTFS_SERVER_DOMAINS`, configure clients for path-style addressing
-(`force_path_style = true` / `--endpoint-url`). Set `RUSTFS_SERVER_DOMAINS`
-when routing virtual-hosted bucket subdomains (`<bucket>.s3.example.com`)
-through a reverse proxy.
-
-## FreeBSD notes
-
-Both listeners default to `0.0.0.0` (`0.0.0.0:9000` and `0.0.0.0:9001`)
-rather than `:9000` / `[::]:9000` because FreeBSD sets
-`net.inet6.ip6.v6only=1` by default.
-
+## Version Tags
+| Tag | Description | Best For |
+| :--- | :--- | :--- |
+| `latest` | Built from latest upstream source release. | Most users — recommended. |
 
 **Architectures:** amd64
 **User:** `bsd` (UID/GID via PUID/PGID, defaults to 1000:1000)
